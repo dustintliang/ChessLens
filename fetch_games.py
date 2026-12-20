@@ -6,7 +6,7 @@ load_dotenv()
 
 token = os.environ["LICHESS_TOKEN"]
 URL = "https://lichess.org/api/games/user/GreatestTilt"
-params = {"max": 5, "perfType": "blitz", "opening": "true", "evals": "true"}
+params = {"max": 50, "perfType": "blitz", "opening": "true", "evals": "true"}
 headers = {"Accept": "application/x-ndjson", "Authorization": "Bearer " + token}
 
 # Get the games from Lichess API
