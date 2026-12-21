@@ -37,46 +37,49 @@ class OpeningTree:
             node = node.children[move]
         return node
 
-# ---Insert tests---
+# ---Insert tests (fake games)---
 tree = OpeningTree(20)
-# Quick test with a fake game
 tree.insert(["e4", "c5", "Nf3"])
-print(tree.root.count)  # Should print 1
-print(tree.root.children["e4"].count)  # Should print 1
+assert tree.root.count == 1, f"expected 1, got {tree.root.count}"
+assert tree.root.children["e4"].count == 1
 
-# Quick test with another fake game
 tree.insert(["e4", "e5", "Nf3"])
-print(tree.root.count)  # Should print 2
-print(tree.root.children["e4"].count)  # Should print 2
-# Should print c5 1 and e5 1
-for move, child in tree.root.children["e4"].children.items():
-    print(move, child.count)
+assert tree.root.count == 2, f"expected 2, got {tree.root.count}"
+assert tree.root.children["e4"].count == 2
+assert set(tree.root.children["e4"].children) == {"c5", "e5"}
+assert tree.root.children["e4"].children["c5"].count == 1
+assert tree.root.children["e4"].children["e5"].count == 1
 
-# Test with a real games
+# max_plies cuts games off
+short_tree = OpeningTree(2)
+short_tree.insert(["e4", "e5", "Nf3", "Nc6"])
+assert short_tree.lookup(["e4", "e5"]) is not None
+assert short_tree.lookup(["e4", "e5", "Nf3"]) is None
+
+# ---Lookup tests (fake games)---
+assert tree.lookup(["e4"]).count == 2
+assert tree.lookup([]) is tree.root
+assert tree.lookup(["e4", "h5"]) is None
+assert tree.lookup(["d4"]) is None
+
+print("All tests passed")
+
+# ---Real games (exploring, not tests)---
 real_tree = OpeningTree(20)
 with open("data/games.ndjson", "r") as f:
     for line in f:
         game = json.loads(line)
         if game["players"]["white"]["user"]["id"] == "greatesttilt":
-            moves = game["moves"].split()
-            real_tree.insert(moves)
+            real_tree.insert(game["moves"].split())
 
-print(real_tree.root.count)  # Should print 26
+print("White games:", real_tree.root.count)
 
-# Should print e4 26
-for move, child in real_tree.root.children.items():
-    print(move, child.count)
-
-# Opponents' replies to 1.e4
+print("\nReplies to 1.e4:")
 for move, child in real_tree.root.children["e4"].children.items():
     print(move, child.count)
 
-# ---Lookup tests---
-print(real_tree.lookup(["e4"]).count)  # Should print 26
-print(real_tree.lookup([]).count)  # Should print 26
-print(real_tree.lookup(["e4", "h5"]))  # Should print None
-
-# User's second moves against the Caro-Kann
+print("\nMy second move vs the Caro-Kann:")
 caro = real_tree.lookup(["e4", "c6"])
-for move, child in caro.children.items():
-    print(move, child.count)
+if caro is not None:
+    for move, child in caro.children.items():
+        print(move, child.count)
