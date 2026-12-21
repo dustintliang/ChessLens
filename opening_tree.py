@@ -1,0 +1,37 @@
+class TrieNode:
+    def __init__(self):
+        self.count = 0
+        self.children = {}
+
+class OpeningTree:
+    def __init__(self, max_plies):
+        self.root = TrieNode()
+        self.max_plies = max_plies
+
+    def insert(self, moves):
+        """
+        Walks down the trie, creating nodes as necessary, and increments the count for each node visited.
+        """
+        # Start walking from the root
+        node = self.root
+        # Count the game at the root
+        node.count += 1
+        for move in moves[:self.max_plies]:
+            if move not in node.children:
+                node.children[move] = TrieNode()
+            node = node.children[move]
+            node.count += 1
+
+# ---Tests---
+tree = OpeningTree(20)
+# Quick test with a fake game
+tree.insert(["e4", "c5", "Nf3"])
+print(tree.root.count)  # Should print 1
+print(tree.root.children["e4"].count)  # Should print 1
+# Quick test with another fake game
+tree.insert(["e4", "e5", "Nf3"])
+print(tree.root.count)  # Should print 2
+print(tree.root.children["e4"].count)  # Should print 2
+# Should print c5 1 and e5 1
+for move, child in tree.root.children["e4"].children.items():
+    print(move, child.count)
