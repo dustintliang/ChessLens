@@ -12,7 +12,8 @@ class OpeningTree:
 
     def insert(self, moves):
         """
-        Walks down the trie, creating nodes as necessary, and increments the count for each node visited.
+        Walks down the trie, creating nodes as necessary, and increments the 
+        count for each node visited.
         """
         # Start walking from the root
         node = self.root
@@ -24,7 +25,19 @@ class OpeningTree:
             node = node.children[move]
             node.count += 1
 
-# ---Tests---
+    def lookup(self, moves):
+        """
+        Walks down the trie following the moves and returns the node at the end
+        of the path. Returns None if any move is not found.
+        """
+        node = self.root
+        for move in moves:
+            if move not in node.children:
+                return None
+            node = node.children[move]
+        return node
+
+# ---Insert tests---
 tree = OpeningTree(20)
 # Quick test with a fake game
 tree.insert(["e4", "c5", "Nf3"])
@@ -56,4 +69,14 @@ for move, child in real_tree.root.children.items():
 
 # Opponents' replies to 1.e4
 for move, child in real_tree.root.children["e4"].children.items():
+    print(move, child.count)
+
+# ---Lookup tests---
+print(real_tree.lookup(["e4"]).count)  # Should print 26
+print(real_tree.lookup([]).count)  # Should print 26
+print(real_tree.lookup(["e4", "h5"]))  # Should print None
+
+# User's second moves against the Caro-Kann
+caro = real_tree.lookup(["e4", "c6"])
+for move, child in caro.children.items():
     print(move, child.count)
