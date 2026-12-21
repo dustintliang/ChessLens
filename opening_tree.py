@@ -1,3 +1,5 @@
+import json
+
 class TrieNode:
     def __init__(self):
         self.count = 0
@@ -28,10 +30,30 @@ tree = OpeningTree(20)
 tree.insert(["e4", "c5", "Nf3"])
 print(tree.root.count)  # Should print 1
 print(tree.root.children["e4"].count)  # Should print 1
+
 # Quick test with another fake game
 tree.insert(["e4", "e5", "Nf3"])
 print(tree.root.count)  # Should print 2
 print(tree.root.children["e4"].count)  # Should print 2
 # Should print c5 1 and e5 1
 for move, child in tree.root.children["e4"].children.items():
+    print(move, child.count)
+
+# Test with a real games
+real_tree = OpeningTree(20)
+with open("data/games.ndjson", "r") as f:
+    for line in f:
+        game = json.loads(line)
+        if game["players"]["white"]["user"]["id"] == "greatesttilt":
+            moves = game["moves"].split()
+            real_tree.insert(moves)
+
+print(real_tree.root.count)  # Should print 26
+
+# Should print e4 26
+for move, child in real_tree.root.children.items():
+    print(move, child.count)
+
+# Opponents' replies to 1.e4
+for move, child in real_tree.root.children["e4"].children.items():
     print(move, child.count)
