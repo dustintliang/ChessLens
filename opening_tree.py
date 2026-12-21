@@ -20,6 +20,18 @@ class TrieNode:
         else:
             self.draws += 1
 
+    def score(self, color):
+        """
+        Returns the score (0.0 to 1.0) for the given color at this node.
+        """
+        # If no games have been played at this node, return None
+        if self.count == 0:
+            return None
+        if color == "white":
+            return (self.white_wins + 0.5 * self.draws) / self.count
+        else:
+            return (self.black_wins + 0.5 * self.draws) / self.count
+
 class OpeningTree:
     def __init__(self, max_plies):
         self.root = TrieNode()
@@ -98,8 +110,16 @@ assert short_tree.lookup(["e4", "e5", "Nf3"]) is None
 assert tree.lookup(["e4"]).count == 2
 assert tree.lookup([]) is tree.root
 assert tree.lookup(["e4", "h5"]) is None
-assert tree.lookup(["d4"]).count == 1   # d4 exists now (the draw game)
+assert tree.lookup(["d4"]).count == 1
 assert tree.lookup(["c4"]) is None
+
+# ---Score tests (fake games)---
+assert tree.root.score("white") == 0.5 
+assert tree.root.score("black") == 0.5
+assert c5.score("white") == 1.0 
+assert e5.score("white") == 0.0
+assert tree.lookup(["d4"]).score("white") == 0.5
+assert TrieNode().score("white") is None
 
 print("All tests passed")
 
@@ -116,10 +136,10 @@ print("Results as White:", real_tree.root.white_wins, real_tree.root.black_wins,
 
 print("\nReplies to 1.e4:")
 for move, child in real_tree.root.children["e4"].children.items():
-    print(move, child.count)
+    print(f"{move}: {child.count} games, {child.score('white'):.0%}")
 
 print("\nMy second move vs the Caro-Kann:")
 caro = real_tree.lookup(["e4", "c6"])
 if caro is not None:
     for move, child in caro.children.items():
-        print(move, child.count)
+        print(f"{move}: {child.count} games, {child.score('white'):.0%}")
