@@ -1,4 +1,4 @@
-import json
+from games import load_games, user_color, GAMES_PATH
 
 class TrieNode:
     def __init__(self):
@@ -125,11 +125,10 @@ print("All tests passed")
 
 # ---Real games (exploring, not tests)---
 real_tree = OpeningTree(20)
-with open("data/games.ndjson", "r") as f:
-    for line in f:
-        game = json.loads(line)
-        if game["players"]["white"]["user"]["id"] == "greatesttilt":
-            real_tree.insert(game["moves"].split(), game.get("winner"))
+for game in load_games(GAMES_PATH):
+    color = user_color(game, "GreatestTilt")
+    if color == "white":
+        real_tree.insert(game["moves"].split(), game.get("winner"))
 
 print("White games:", real_tree.root.count)
 print("Results as White:", real_tree.root.white_wins, real_tree.root.black_wins, real_tree.root.draws)

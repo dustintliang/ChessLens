@@ -1,11 +1,13 @@
 import requests
 import os
 from dotenv import load_dotenv
+from games import GAMES_PATH
 
 load_dotenv()
 
 token = os.environ["LICHESS_TOKEN"]
-URL = "https://lichess.org/api/games/user/GreatestTilt"
+USERNAME = "GreatestTilt"
+URL = f"https://lichess.org/api/games/user/{USERNAME}"
 params = {"max": 50, "perfType": "blitz", "opening": "true", "evals": "true"}
 headers = {"Accept": "application/x-ndjson", "Authorization": "Bearer " + token}
 
@@ -15,5 +17,5 @@ response = requests.get(URL, params=params, headers=headers)
 response.raise_for_status()
 
 # Save the games to a file
-with open("data/games.ndjson", "w") as f:
+with open(GAMES_PATH, "w") as f:
     f.write(response.text)

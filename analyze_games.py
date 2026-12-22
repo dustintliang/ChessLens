@@ -1,5 +1,5 @@
-import json
 from collections import Counter
+from games import load_games, user_color, GAMES_PATH
 
 # Keep track of the number of wins, losses, and draws
 results = {"white": {"win": 0, "loss": 0, "draw": 0}, "black": {"win": 0, "loss": 0, "draw": 0}}
@@ -8,34 +8,27 @@ first_moves = Counter()
 # Keep track of openings played
 openings = { "white": Counter(), "black": Counter() }
 
-# Get the games' JSON data
-with open("data/games.ndjson", "r") as f:
-    # Each line is a game
-    for line in f:
-        game = json.loads(line)
+# Go through each game and analyze it
+for game in load_games(GAMES_PATH):
+    # Determine the user's color in this game
+    color = user_color(game, "GreatestTilt")
 
-        # Find user's color
-        if game["players"]["white"]["user"]["id"] == "greatesttilt":
-            user_color = "white"
-        else:
-            user_color = "black"
+    # Find who won (user's perspective)
+    if "winner" not in game:
+        results[color]["draw"] += 1
+    elif game["winner"] == color:
+        results[color]["win"] += 1
+    else:
+        results[color]["loss"] += 1
 
-        # Find who won (user's perspective)
-        if "winner" not in game:
-            results[user_color]["draw"] += 1
-        elif game["winner"] == user_color:
-            results[user_color]["win"] += 1
-        else:
-            results[user_color]["loss"] += 1
+    # Record the first move played for the game if the user was playing as white
+    if color == "white":
+        first_move = game["moves"].split()[0]
+        first_moves[first_move] += 1
 
-        # Record the first move played for the game if the user was playing as white
-        if user_color == "white":
-            first_move = game["moves"].split()[0]
-            first_moves[first_move] += 1
-
-        # Record the opening played for the game
-        if "opening" in game:
-            openings[user_color][game["opening"]["name"]] += 1
+    # Record the opening played for the game
+    if "opening" in game:
+        openings[color][game["opening"]["name"]] += 1
 
 # Print the game results
 for color in results:
