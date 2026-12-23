@@ -46,6 +46,15 @@ def save_games(conn, games):
             )
         )
 
+def load_games_from_db(conn):
+    """
+    Loads all games from the database.
+    """
+    # Make sure the connection returns rows
+    conn.row_factory = sqlite3.Row
+    # Run a query to select all games and return them
+    return conn.execute("SELECT * FROM games").fetchall()
+
 if __name__ == "__main__":
     conn = sqlite3.connect(DB_PATH)
     init_db(conn)
