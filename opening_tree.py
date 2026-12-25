@@ -1,4 +1,7 @@
-from games import load_games, user_color, GAMES_PATH
+import sqlite3
+
+from games import user_color
+from db import load_games_from_db, DB_PATH
 
 class TrieNode:
     def __init__(self):
@@ -68,10 +71,18 @@ class OpeningTree:
 if __name__ == "__main__":
     # ---Real games (exploring, not tests)---
     real_tree = OpeningTree(20)
-    for game in load_games(GAMES_PATH):
+    # Open a connection to the database
+    conn = sqlite3.connect(DB_PATH)
+    # Load the games from the database
+    games = load_games_from_db(conn)
+    # Close the connection to the database
+    conn.close()
+
+    # Go through each game and insert it into the opening tree
+    for game in games:
         color = user_color(game, "GreatestTilt")
         if color == "white":
-            real_tree.insert(game["moves"].split(), game.get("winner"))
+            real_tree.insert(game["moves"].split(), game["winner"])
 
     print("White games:", real_tree.root.count)
     print("Results as White:", real_tree.root.white_wins, real_tree.root.black_wins, real_tree.root.draws)

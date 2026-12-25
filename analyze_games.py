@@ -1,5 +1,8 @@
 from collections import Counter
-from games import load_games, user_color, GAMES_PATH
+import sqlite3
+
+from games import user_color
+from db import load_games_from_db, DB_PATH
 
 # Keep track of the number of wins, losses, and draws
 results = {"white": {"win": 0, "loss": 0, "draw": 0}, "black": {"win": 0, "loss": 0, "draw": 0}}
@@ -8,13 +11,20 @@ first_moves = Counter()
 # Keep track of openings played
 openings = { "white": Counter(), "black": Counter() }
 
+# Open a connection to the database
+conn = sqlite3.connect(DB_PATH)
+# Load the games from the database
+games = load_games_from_db(conn)
+# Close the connection to the database
+conn.close()
+
 # Go through each game and analyze it
-for game in load_games(GAMES_PATH):
+for game in games:
     # Determine the user's color in this game
     color = user_color(game, "GreatestTilt")
 
     # Find who won (user's perspective)
-    if "winner" not in game:
+    if game["winner"] is None:
         results[color]["draw"] += 1
     elif game["winner"] == color:
         results[color]["win"] += 1
@@ -27,8 +37,8 @@ for game in load_games(GAMES_PATH):
         first_moves[first_move] += 1
 
     # Record the opening played for the game
-    if "opening" in game:
-        openings[color][game["opening"]["name"]] += 1
+    if game["opening_name"] is not None:
+        openings[color][game["opening_name"]] += 1
 
 # Print the game results
 for color in results:
