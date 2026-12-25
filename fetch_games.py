@@ -1,10 +1,10 @@
 import requests
 import os
 from dotenv import load_dotenv
-from games import GAMES_PATH
 import sqlite3
-from db import init_db, save_games, DB_PATH
 import json
+
+from db import init_db, save_games, DB_PATH
 
 load_dotenv()
 
@@ -26,7 +26,3 @@ init_db(conn)
 save_games(conn, games)
 conn.commit()
 conn.close()
-
-# Save the games to a file
-with open(GAMES_PATH, "w") as f:
-    f.write(response.text)

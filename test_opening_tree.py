@@ -1,5 +1,4 @@
 from opening_tree import OpeningTree, TrieNode
-from games import load_games, user_color, GAMES_PATH
 
 
 def make_tree():

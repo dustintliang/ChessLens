@@ -1,5 +1,4 @@
 import sqlite3
-from games import load_games, GAMES_PATH
 
 DB_PATH = "data/chesslens.db"
 
@@ -54,12 +53,3 @@ def load_games_from_db(conn):
     conn.row_factory = sqlite3.Row
     # Run a query to select all games and return them
     return conn.execute("SELECT * FROM games").fetchall()
-
-if __name__ == "__main__":
-    conn = sqlite3.connect(DB_PATH)
-    init_db(conn)
-    save_games(conn, load_games(GAMES_PATH))
-    # Save changes
-    conn.commit()
-    # Close the connection
-    conn.close()
