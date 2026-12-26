@@ -21,6 +21,16 @@ def init_db(conn):
         """
     )
 
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS players (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            title TEXT
+        )
+        """
+    )
+
 def save_games(conn, games):
     """
     Saves a list of game dictionaries to the database.
