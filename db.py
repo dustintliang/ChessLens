@@ -31,6 +31,24 @@ def init_db(conn):
         """
     )
 
+def save_player(conn, player):
+    """
+    Saves a player dictionary to the database.
+    """
+    conn.execute(
+        """
+        INSERT INTO players 
+            (id, name, title)
+        VALUES (?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET name = excluded.name, title = excluded.title
+        """,
+        (
+            player["id"],
+            player["name"],
+            player.get("title")
+        )
+    )
+
 def save_games(conn, games):
     """
     Saves a list of game dictionaries to the database.
@@ -54,6 +72,10 @@ def save_games(conn, games):
                 game.get("createdAt")
             )
         )
+
+        # Save the game's players
+        save_player(conn, game["players"]["white"]["user"])
+        save_player(conn, game["players"]["black"]["user"])
 
 def load_games_from_db(conn):
     """

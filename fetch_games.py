@@ -1,8 +1,9 @@
-import requests
 import os
-from dotenv import load_dotenv
 import sqlite3
 import json
+
+import requests
+from dotenv import load_dotenv
 
 from db import init_db, save_games, DB_PATH
 
